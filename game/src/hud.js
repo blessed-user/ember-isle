@@ -755,7 +755,7 @@ export function createHud() {
     finalLi.classList.toggle('done', s.awake);
     finalLi.classList.toggle('next', false);
     taskPanel.classList.toggle('awake', s.awake);
-    progressEl.textContent = `${s.litCount} / ${s.litCount === 0 ? BEACONS.length : BEACONS.length}`;
+    progressEl.textContent = `${s.litCount} / ${BEACONS.length}`;
 
     if (s.awake) {
       nextLine.classList.add('complete');
