@@ -405,14 +405,14 @@ function buildCamp(scene, x, z) {
   scene.add(g);
 
   // tents
-  add(g, new THREE.ConeGeometry(1.9, 2.3, 4), std(0xe9dcc0), -1.6, 0.98, 0.4, 0, Math.PI / 4, 0);
-  const tent2 = add(g, new THREE.ConeGeometry(1.9, 2.3, 4), std(0xb8603a), 1.4, 0.9, -0.6, 0, 0.78, 0);
+  add(g, new THREE.ConeGeometry(1.9, 2.3, 4), std(0xe9dcc0), -1.6, 1.30, 0.4, 0, Math.PI / 4, 0);
+  const tent2 = add(g, new THREE.ConeGeometry(1.9, 2.3, 4), std(0xb8603a), 1.4, 1.13, -0.6, 0, 0.78, 0);
   tent2.scale.setScalar(0.85);
-  add(g, new THREE.CylinderGeometry(1.75, 1.95, 0.3, 8), STONE_TEX, -1.6, 0.0, 0.4);
-  add(g, new THREE.CylinderGeometry(1.5, 1.7, 0.3, 8), STONE_TEX, 1.4, 0.0, -0.6);
+  add(g, new THREE.CylinderGeometry(2.05, 2.25, 0.3, 8), STONE_TEX, -1.6, 0.0, 0.4);
+  add(g, new THREE.CylinderGeometry(1.8, 2.0, 0.3, 8), STONE_TEX, 1.4, 0.0, -0.6);
   // tent poles
   for (const [px, pz] of [[-1.6, 0.4], [1.4, -0.6]]) {
-    add(g, new THREE.CylinderGeometry(0.05, 0.05, 2.5, 5), WOOD_DARK, px, 1.08, pz);
+    add(g, new THREE.CylinderGeometry(0.05, 0.05, 2.5, 5), WOOD_DARK, px, 1.35, pz);
   }
 
   // campfire ring
