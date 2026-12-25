@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { islandHeight, buildTerrain, ROVER_START, PLAYER_START } from './terrain.js';
-import { buildLandmarks } from './landmarks.js';
+import { buildLandmarks, modelReady } from './landmarks.js';
 import { createPlayer } from './player.js';
 import { createRover } from './vehicle.js';
 import { createQuest, createTrail } from './quest.js';
@@ -416,9 +416,10 @@ function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, clock.getDelta());
   update(dt);
-  if (!texturesLoaded) return;
+  if (!texturesLoaded || !modelReady.done) return;
   renderer.render(scene, camera);
   frames++;
-  if (shotMode && frames >= 2) window.__shotReady = true;
+  if (shotMode && frames >= 3) window.__shotReady = true;
 }
+setTimeout(() => { modelReady.done = true; }, 12000);
 frame();

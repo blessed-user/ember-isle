@@ -22,9 +22,11 @@ node serve.ts            # then open http://localhost:8080
 - **Procedural terrain** — heightmap island with grass highlands, sandy beaches, rock ridges, ocean, warm low sun, sky dome, fog, scattered low-poly pines and rocks.
 - **Third-person explorer** — a low-poly character with hat and backpack: `WASD` move, `Shift` run, drag the mouse to orbit the camera, wheel to zoom, walk/run animation.
 - **The Rover** — parked at Ember Dock. Walk up and press `E` to ride or dismount. `WASD` to drive, wheels spin and steer, HUD shows speed in km/h.
-- **Five named landmarks** — Warden's Lighthouse (striped tower with rotating beam), Hollow Bell (stone arch with a swaying bronze bell), Old Telegraph Tower (lattice mast with a blinking lamp), Sunken Gate (stone columns standing in the shallows), Ember Dock (wooden pier with lanterns, crates and a rowboat).
+- **Five named landmarks** — Warden's Lighthouse — a realistic stone lighthouse with a glowing cyan crystal, generated locally with Z-Image-Turbo + TRELLIS.2 — plus Hollow Bell (stone arch with a swaying bronze bell), Aether Relay Tower (lattice mast with a blinking lamp), Sunken Gate (stone columns standing in the shallows), Ember Dock (wooden pier with lanterns, crates and a rowboat).
 - **Ember Beacons** — five beacon sites. Press `E` near one to light it: flame, embers and an orange light. The HUD tracks `n / 5`, names the next target and its distance. Light all five and the island awakens.
-- **Guiding trail** — glowing dashed trail on the ground from you to the next beacon, plus a tall light beam at the target. Dirt roads link the landmarks.
+- **Guiding trail** — glowing dashed trail on the ground from you to the next beacon, plus a tall light beam at the target. Cobblestone roads link the landmarks.
+
+**Theme:** Medieval aether-tech: cobblestone roads, rune-carved standing stones, brass fittings and cyan aether beacons.
 
 ## HUD & controls
 

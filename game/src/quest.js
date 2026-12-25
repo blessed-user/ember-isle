@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { islandHeight, BEACONS, BEACON_ORDER } from './terrain.js';
+import { TEX } from './textures.js';
 
 /* ------------------------------------------------------------------ *
  *  EMBER ISLE ??? the five Ember Beacons, the guiding beam and the trail
@@ -9,6 +10,7 @@ const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness
 
 const STONE = std(0x938e82);
 const STONE_D = std(0x716d64);
+const RUNE_TEX = std(0xffffff, { map: TEX.rune, emissive: 0x0e3a48, emissiveIntensity: 0.4 });
 const IRON = std(0x3a3a3d, { metalness: 0.5, roughness: 0.58 });
 const CRYSTAL = std(0x6a8196, { emissive: 0x27425a, emissiveIntensity: 0.8, roughness: 0.3, metalness: 0.2 });
 const FLAME_OUT = std(0xff7a1f, { emissive: 0xff5608, emissiveIntensity: 2.0, roughness: 1.0, transparent: true, opacity: 0.95 });
@@ -44,7 +46,7 @@ function makeBeacon(scene, def, i) {
   for (let k = 0; k < 4; k++) {
     const a = (k / 4) * Math.PI * 2 + 0.6 + i * 0.5;
     const h = 0.85 + ((k * 37 + i * 13) % 5) * 0.11;
-    part(g, new THREE.BoxGeometry(0.42, h, 0.4), STONE_D, Math.cos(a) * 2.95, h / 2 + 0.05, Math.sin(a) * 2.95, 0.08 * Math.sin(a), a, 0.09 * Math.cos(a));
+    part(g, new THREE.BoxGeometry(0.42, h, 0.4), RUNE_TEX, Math.cos(a) * 2.95, h / 2 + 0.05, Math.sin(a) * 2.95, 0.08 * Math.sin(a), a, 0.09 * Math.cos(a));
   }
 
   // unlit crystal

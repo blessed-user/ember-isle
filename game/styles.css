@@ -7,6 +7,7 @@
   --panel-2: rgba(24, 36, 42, 0.74);
   --line: rgba(255, 196, 120, 0.28);
   --gold: #ffcf6a;
+  --aether: #8fe6ff;
 }
 
 * { box-sizing: border-box; }
@@ -59,7 +60,7 @@ html, body {
 #task-panel .eyebrow {
   font-size: 10px;
   letter-spacing: 0.26em;
-  color: var(--ember);
+  color: var(--aether);
   font-weight: 700;
   opacity: 0.92;
 }

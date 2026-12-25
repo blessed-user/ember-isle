@@ -20,7 +20,7 @@ export const BEACONS = [
   { id: 'dock', name: 'Dock Beacon', x: -24, z: 66 },
   { id: 'warden', name: "Warden's Beacon", x: 25, z: 55 },
   { id: 'gate', name: 'Sunken Gate Beacon', x: 55.5, z: 12 },
-  { id: 'telegraph', name: 'Telegraph Beacon', x: 28.5, z: -42 },
+  { id: 'telegraph', name: 'Aether Relay Beacon', x: 28.5, z: -42 },
   { id: 'bell', name: 'Hollow Bell Beacon', x: -43, z: -8 },
 ];
 // logical order in which the beacons are tackled by default
@@ -30,7 +30,7 @@ export const LANDMARKS = [
   { id: 'dock', name: 'Ember Dock', x: -11, z: 69 },
   { id: 'lighthouse', name: "Warden's Lighthouse", x: 36, z: 68 },
   { id: 'gate', name: 'Sunken Gate', x: 86, z: 6.5 },
-  { id: 'tower', name: 'Old Telegraph Tower', x: 20, z: -58 },
+  { id: 'tower', name: 'Aether Relay Tower', x: 20, z: -58 },
   { id: 'bell', name: 'Hollow Bell', x: -54, z: -22 },
 ];
 
@@ -217,15 +217,18 @@ function terrainColor(x, z, h, slope, out) {
 function buildRoadMesh() {
   const positions = [];
   const colors = [];
+  const uvs = [];
   const indices = [];
   const base = new THREE.Color(0xa17d4d);
-  const mid = new THREE.Color(0xb08a58);
-  const edge = new THREE.Color(0x7b5d3b);
+  const mid = new THREE.Color(0xd2cec6);
+  const edge = new THREE.Color(0xa8a49c);
 
   for (const line of ROADS) {
     const pts = resamplePolyline(line, 1.5);
     const rowStart = positions.length / 3;
+    let dist = 0;
     for (let i = 0; i < pts.length; i++) {
+      if (i > 0) dist += 1.5;
       const p = pts[i];
       const a = pts[Math.max(0, i - 1)];
       const b = pts[Math.min(pts.length - 1, i + 1)];
@@ -239,6 +242,7 @@ function buildRoadMesh() {
         const x = p[0] + nx * o, z = p[1] + nz * o;
         positions.push(x, islandHeight(x, z) + dy, z);
         colors.push(c.r, c.g, c.b);
+        uvs.push((o + w) / (2 * w) * 2.2, dist / 2.6);
       }
       if (i > 0) {
         const r0 = rowStart + (i - 1) * 4, r1 = rowStart + i * 4;
@@ -252,11 +256,13 @@ function buildRoadMesh() {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({
+    map: TEX.cobble,
     vertexColors: true,
-    roughness: 0.98,
+    roughness: 0.95,
     metalness: 0,
     side: THREE.DoubleSide,
     polygonOffset: true,

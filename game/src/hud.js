@@ -4,7 +4,7 @@ import { BEACONS, LANDMARKS, ROADS, coastRadius, landRadius } from './terrain.js
  *  EMBER ISLE — HUD: task panel, compass, minimap, prompt, full map
  * ------------------------------------------------------------------ */
 
-const WHERE = ['Ember Dock', "Warden's Lighthouse", 'Sunken Gate', 'Old Telegraph Tower', 'Hollow Bell'];
+const WHERE = ['Ember Dock', "Warden's Lighthouse", 'Sunken Gate', 'Aether Relay Tower', 'Hollow Bell'];
 const BIG = { cx: 335, cy: 330, s: 2.42 };
 const MINI = { cx: 100, cy: 100, s: 0.86 };
 const TAU = Math.PI * 2;
@@ -177,7 +177,7 @@ const ICONS = { lighthouse: iconLighthouse, bell: iconBell, tower: iconTower, ga
 const LABEL_POS = {
   lighthouse: [0, 24, 'center', 'Warden\'s Lighthouse'],
   bell: [-2, 26, 'center', 'Hollow Bell'],
-  tower: [0, 26, 'center', 'Old Telegraph Tower'],
+  tower: [0, 26, 'center', 'Aether Relay Tower'],
   gate: [0, 32, 'center', 'Sunken Gate'],
   dock: [0, -66, 'center', 'Ember Dock'],
 };

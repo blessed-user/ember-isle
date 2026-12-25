@@ -16,6 +16,9 @@ const FILES = {
   water: 'water.jpg',
   detail: 'detail.jpg',
   emblem: 'emblem.png',
+  cobble: 'cobble.jpg',
+  rune: 'rune.jpg',
+  brass: 'brass.jpg',
 };
 
 export const TEX = {};

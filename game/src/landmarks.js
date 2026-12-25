@@ -1,6 +1,9 @@
 import * as THREE from 'three';
+import { GLTFLoader } from '../vendor/GLTFLoader.min.js';
 import { islandHeight } from './terrain.js';
 import { TEX } from './textures.js';
+
+export const modelReady = { done: false };
 
 /* ------------------------------------------------------------------ *
  *  EMBER ISLE ??? the five landmarks
@@ -17,7 +20,8 @@ const WHITE = std(0xf3ecdd, { roughness: 0.85 });
 const RED = std(0xc8472f, { roughness: 0.8 });
 const WOOD = std(0x9a6b3f, { roughness: 0.95 });
 const WOOD_DARK = std(0x6f4a2c, { roughness: 0.95 });
-const BRONZE = std(0xc7963f, { metalness: 0.7, roughness: 0.34 });
+const BRONZE = std(0xffffff, { map: TEX.brass, metalness: 0.45, roughness: 0.5 });
+const RUNE_TEX = std(0xffffff, { map: TEX.rune, emissive: 0x0e3a48, emissiveIntensity: 0.45 });
 
 // textured variants for the stone-built parts and the dock planks
 TEX.wood.repeat.set(2, 1);
@@ -95,7 +99,7 @@ function buildLighthouse(scene, x, z) {
   pivot.position.set(0, lampY, 0);
   g.add(pivot);
   const beamMat = new THREE.MeshBasicMaterial({
-    color: 0xffc978, transparent: true, opacity: 0.1, depthWrite: false,
+    color: 0x8fe9ff, transparent: true, opacity: 0.1, depthWrite: false,
     blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
   });
   const beamGeo = new THREE.ConeGeometry(2.5, 46, 14, 1, true);
@@ -104,9 +108,42 @@ function buildLighthouse(scene, x, z) {
   const b2 = add(pivot, beamGeo, beamMat, 0, 0, 0, 0, Math.PI, Math.PI / 2);
   b1.renderOrder = 3; b2.renderOrder = 3;
 
-  const light = new THREE.PointLight(0xffd28a, 90, 70, 1.6);
+  const light = new THREE.PointLight(0x9fe6ff, 90, 70, 1.6);
   light.position.set(0, lampY, 0);
   g.add(light);
+
+  const gltfLoader = new GLTFLoader();
+  gltfLoader.load('./assets/models/lighthouse.glb', (gltf) => {
+    const model = gltf.scene;
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const scale = 22.5 / Math.max(0.001, size.y);
+    model.scale.setScalar(scale);
+    const box2 = new THREE.Box3().setFromObject(model);
+    const c = box2.getCenter(new THREE.Vector3());
+    model.position.x -= c.x;
+    model.position.z -= c.z;
+    model.position.y -= box2.min.y;
+    model.traverse((o) => {
+      if (o.isMesh && o.material) {
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of mats) {
+          if ('metalness' in m) m.metalness = Math.min(m.metalness ?? 0, 0.15);
+          if ('roughness' in m) m.roughness = Math.max(m.roughness ?? 1, 0.8);
+          if (m.map) m.map.anisotropy = 4;
+          m.needsUpdate = true;
+        }
+      }
+    });
+    // hide the procedural tower (keep the rotating beam pivot + point light), then add the real model
+    for (const ch of g.children) {
+      if (ch !== pivot && ch !== light) ch.visible = false;
+    }
+    g.add(model);
+    pivot.position.y = 19.4;
+    light.position.y = 19.4;
+    modelReady.done = true;
+  }, undefined, () => { modelReady.done = true; });
 
   return {
     group: g,
@@ -240,8 +277,8 @@ function buildSunkenGate(scene) {
     add(g, new THREE.BoxGeometry(c.r * 2.9, 0.5, c.r * 2.9), STONE_DARK_TEX, c.x, 0.5, c.z);
   }
   // lintel across the tall pair + a cracked slab on the next column
-  add(g, new THREE.BoxGeometry(1.8, 0.85, 10.2), STONE_TEX, 84.5, 10.28, 6.5, 0.025, 0, 0.02);
-  add(g, new THREE.BoxGeometry(1.65, 0.75, 2.4), STONE_SEA_DARK_TEX, 88.3, 6.78, 1.0, 0, 0.18, 0.05);
+  add(g, new THREE.BoxGeometry(1.8, 0.85, 10.2), RUNE_TEX, 84.5, 10.28, 6.5, 0.025, 0, 0.02);
+  add(g, new THREE.BoxGeometry(1.65, 0.75, 2.4), RUNE_TEX, 88.3, 6.78, 1.0, 0, 0.18, 0.05);
   // fallen drum half-sunk at the waterline
   const drum = add(g, new THREE.CylinderGeometry(0.8, 0.8, 3.4, 9), STONE_SEA_TEX, 88.6, 0.28, 10.4, 0, 0.55, Math.PI / 2);
 
