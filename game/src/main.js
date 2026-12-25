@@ -1,11 +1,14 @@
 import * as THREE from 'three';
-import { islandHeight, buildTerrain, ROVER_START, PLAYER_START } from './terrain.js';
+import { islandHeight, buildTerrain, ROVER_START, PLAYER_START, LANDMARKS } from './terrain.js';
 import { buildLandmarks, modelReady } from './landmarks.js';
 import { createPlayer } from './player.js';
 import { createRover } from './vehicle.js';
 import { createQuest, createTrail } from './quest.js';
 import { createHud } from './hud.js';
 import { texturesReady } from './textures.js';
+import { createVillagers } from './npc.js';
+import { createShards } from './shards.js';
+import { createJournal, SIDE_QUESTS } from './journal.js';
 
 /* ------------------------------------------------------------------ *
  *  EMBER ISLE ??? main
@@ -79,6 +82,9 @@ scene.add(sun);
 const world = buildTerrain(scene);
 const landmarks = buildLandmarks(scene);
 const player = createPlayer(scene);
+const villagers = createVillagers(scene);
+const shards = createShards(scene);
+const journal = createJournal();
 const rover = createRover(scene);
 const quest = createQuest(scene);
 const trail = createTrail(scene);
@@ -176,8 +182,14 @@ function nearRover(radius) {
   return Math.hypot(S.player.x - S.car.x, S.player.z - S.car.z) <= radius;
 }
 
+let dialogue = null;
+function openDialogue(v) { dialogue = { v, line: 0 }; hud.showDialogue(v, 0, v.lines.length); journal.talk(v.id); }
+function advanceDialogue() { if (!dialogue) return; dialogue.line++; if (dialogue.line >= dialogue.v.lines.length) { dialogue = null; hud.hideDialogue(); return; } hud.showDialogue(dialogue.v, dialogue.line, dialogue.v.lines.length); }
+function closeDialogue() { dialogue = null; hud.hideDialogue(); }
+
 function interact() {
   if (hud.isMapOpen()) return;
+  if (dialogue) { advanceDialogue(); return; }
   if (S.mode === 'ride') {
     const c = S.car;
     const rx = Math.cos(c.heading), rz = -Math.sin(c.heading);
@@ -192,8 +204,10 @@ function interact() {
     }
     return;
   }
+  const v = villagers.nearest(S.player.x, S.player.z, 3.4);
+  if (v) { openDialogue(v); return; }
   const bi = nearestBeacon(5.4);
-  if (bi >= 0) { quest.light(bi); return; }
+  if (bi >= 0) { quest.light(bi); journal.litBeacon(quest.litCount()); return; }
   if (nearRover(6.2)) {
     S.mode = 'ride';
     player.setVisible(false);
@@ -207,6 +221,7 @@ function shortestAngle(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
 
 function updateWalk(dt) {
   const p = S.player;
+  if (dialogue && Math.hypot(p.x - dialogue.v.x, p.z - dialogue.v.z) > 7) closeDialogue();
   const fwd = ((keys.KeyW || keys.ArrowUp) ? 1 : 0) - ((keys.KeyS || keys.ArrowDown) ? 1 : 0);
   const str = ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0);
   const running = !!(keys.ShiftLeft || keys.ShiftRight);
@@ -288,6 +303,8 @@ function updateRide(dt) {
   }
   if (pinned) c.speed = 11.5;
 
+  journal.addMetres(Math.abs(c.speed) * dt);
+
   poseRover(dt, steerIn);
 
   S.player.x = c.x; S.player.z = c.z; S.player.yaw = c.heading; S.player.speed = Math.abs(c.speed);
@@ -327,16 +344,31 @@ function update(dt) {
   if (S.mode === 'walk') updateWalk(dt); else updateRide(dt);
 
   landmarks.update(t);
+  villagers.update(t);
   quest.update(dt, t);
+  const got = shards.update(t, S.player.x, S.player.z);
+  for (const i of got) { journal.addShard(); hud.toast('Aether shard ' + journal.shardCount() + ' / ' + shards.total); }
+  for (const lm of LANDMARKS) {
+    if (!journal.hasDiscovered(lm.id) && Math.hypot(S.player.x - lm.x, S.player.z - lm.z) < 15) {
+      journal.discover(lm.id);
+      hud.toast('Discovered: ' + lm.name);
+    }
+  }
 
   const ni = quest.nextIndex();
   const lit = quest.beacons.map((b) => b.lit);
   const litCount = quest.litCount();
+  for (const q of journal.evaluate()) hud.toast('Side quest complete: ' + q.title);
 
   let prompt = null;
-  if (S.mode === 'ride') prompt = 'Dismount';
-  else if (nearestBeacon(5.4) >= 0) prompt = 'Light Ember Beacon';
-  else if (nearRover(6.2)) prompt = 'Ride the Rover';
+  if (dialogue) prompt = null;
+  else if (S.mode === 'ride') prompt = 'Dismount';
+  else {
+    const v = villagers.nearest(S.player.x, S.player.z, 3.4);
+    if (v) prompt = 'Talk to ' + v.name;
+    else if (nearestBeacon(5.4) >= 0) prompt = 'Light Ember Beacon';
+    else if (nearRover(6.2)) prompt = 'Ride the Rover';
+  }
 
   let distToNext = 0;
   if (ni >= 0) {
@@ -357,6 +389,7 @@ function update(dt) {
     prompt,
     speedKmh: S.mode === 'ride' ? Math.abs(S.car.speed) * 3.6 : 0,
     awake: ni < 0,
+    shards: journal.shardCount(), shardTotal: shards.total, sideDone: journal.doneCount(), sideTotal: SIDE_QUESTS.length,
   });
 
   updateCamera();
@@ -383,6 +416,11 @@ function applyShot(name) {
     quest.setLit(0, true); quest.setLit(1, true); quest.setLit(2, true);
     S.player.x = 59.0; S.player.z = 15.2; S.player.yaw = -2.31;
     camYaw = -1.45; camPitch = 0.17; camDist = 10.5;
+  } else if (name === 'talk') {
+    quest.setLit(0, true); quest.setLit(1, true); quest.setLit(2, true);
+    S.player.x = -16.4; S.player.z = 62.6; S.player.yaw = 1.0; S.player.speed = 0;
+    camYaw = -2.14; camPitch = 0.12; camDist = 9.0;
+    openDialogue(villagers.list[0]);
   }
   quest.refreshBeams();
 }

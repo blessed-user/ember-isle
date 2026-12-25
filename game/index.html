@@ -22,6 +22,8 @@
       </div>
       <p class="sub">Light the five Ember Beacons</p>
       <div class="progress-line"><span id="progress-count">0 / 5</span><span class="progress-label">beacons lit</span></div>
+      <div class="progress-line side-line"><span id="shard-count">0 / 15</span><span class="progress-label">aether shards</span></div>
+      <div class="progress-line side-line"><span id="quest-count">0 / 5</span><span class="progress-label">side quests</span></div>
       <ul id="task-list"></ul>
       <div id="next-line"><span class="dot"></span><span id="next-text">Next: —</span></div>
       <div id="awake-banner">ISLAND AWAKENED</div>
@@ -47,6 +49,13 @@
     <img class="crest crest-map" src="./assets/tex/emblem.png" alt="" />
     <canvas id="bigmap-canvas" width="960" height="640"></canvas>
   </div>
+
+  <div id="dialogue" class="hidden" aria-live="polite">
+    <div class="dlg-head"><span id="dlg-name"></span><span id="dlg-role"></span></div>
+    <p id="dlg-text"></p>
+    <div class="dlg-hint"><kbd>E</kbd><span>Continue</span></div>
+  </div>
+  <div id="toast" class="hidden"></div>
 
   <div id="vignette" aria-hidden="true"></div>
 

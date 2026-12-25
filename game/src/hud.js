@@ -391,6 +391,28 @@ export function createHud() {
   const mctx = minimap.getContext('2d');
   const bigCanvas = $('bigmap-canvas');
   const bctx = bigCanvas.getContext('2d');
+  const elShard = $('shard-count');
+  const elQuest = $('quest-count');
+  const dialogueEl = $('dialogue');
+  const dlgName = $('dlg-name');
+  const dlgRole = $('dlg-role');
+  const dlgText = $('dlg-text');
+  const toastEl = $('toast');
+  let toastTimer = null;
+
+  function showDialogue(v, line, total) {
+    dlgName.textContent = v.name;
+    dlgRole.textContent = v.role + ' · ' + (line + 1) + '/' + total;
+    dlgText.textContent = v.lines[line];
+    dialogueEl.classList.remove('hidden');
+  }
+  function hideDialogue() { dialogueEl.classList.add('hidden'); }
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.remove('hidden');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+  }
 
   // task list rows
   const rows = [];
@@ -793,7 +815,12 @@ export function createHud() {
 
     // full map
     if (mapOpen) drawBig(s);
+
+    if (s.shards !== undefined) {
+      elShard.textContent = s.shards + ' / ' + s.shardTotal;
+      elQuest.textContent = s.sideDone + ' / ' + s.sideTotal;
+    }
   }
 
-  return { update, setMapOpen, toggleMap, isMapOpen: () => mapOpen };
+  return { update, setMapOpen, toggleMap, isMapOpen: () => mapOpen, showDialogue, hideDialogue, toast };
 }
