@@ -16,7 +16,10 @@
   <div id="hud">
     <section id="task-panel" aria-label="Tasks">
       <div class="eyebrow">OPEN-WORLD EXPEDITION</div>
-      <h1>EMBER ISLE</h1>
+      <div class="title-row">
+        <img class="crest" src="./assets/tex/emblem.png" alt="" />
+        <h1>EMBER ISLE</h1>
+      </div>
       <p class="sub">Light the five Ember Beacons</p>
       <div class="progress-line"><span id="progress-count">0 / 5</span><span class="progress-label">beacons lit</span></div>
       <ul id="task-list"></ul>
@@ -41,6 +44,7 @@
   </div>
 
   <div id="bigmap" class="hidden" aria-label="Island map">
+    <img class="crest crest-map" src="./assets/tex/emblem.png" alt="" />
     <canvas id="bigmap-canvas" width="960" height="640"></canvas>
   </div>
 

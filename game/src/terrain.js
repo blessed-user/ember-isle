@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TEX } from './textures.js';
 
 /* ------------------------------------------------------------------ *
  *  EMBER ISLE ??? world data + procedural terrain
@@ -373,11 +374,14 @@ export function buildTerrain(scene) {
 
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
+  const uvs = new Float32Array(pos.count * 2);
   const cc = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
     const h = islandHeight(x, z);
     pos.setY(i, h);
+    uvs[i * 2] = x * 0.07;
+    uvs[i * 2 + 1] = z * 0.07;
     const gx = (islandHeight(x + 1.1, z) - islandHeight(x - 1.1, z)) / 2.2;
     const gz = (islandHeight(x, z + 1.1) - islandHeight(x, z - 1.1)) / 2.2;
     terrainColor(x, z, h, Math.hypot(gx, gz), cc);
@@ -386,9 +390,11 @@ export function buildTerrain(scene) {
     colors[i * 3 + 2] = cc.b;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   geo.computeVertexNormals();
 
   const mat = new THREE.MeshStandardMaterial({
+    map: TEX.detail,
     vertexColors: true,
     roughness: 0.96,
     metalness: 0,
@@ -407,8 +413,10 @@ export function buildTerrain(scene) {
   // ---- ocean ----
   const waterGeo = new THREE.PlaneGeometry(1400, 1400, 1, 1);
   waterGeo.rotateX(-Math.PI / 2);
+  TEX.water.repeat.set(6, 6);
   const waterMat = new THREE.MeshStandardMaterial({
-    color: 0x2b8db8,
+    map: TEX.water,
+    color: 0xdceff5,
     roughness: 0.22,
     metalness: 0.15,
     transparent: true,

@@ -5,6 +5,7 @@ import { createPlayer } from './player.js';
 import { createRover } from './vehicle.js';
 import { createQuest, createTrail } from './quest.js';
 import { createHud } from './hud.js';
+import { texturesReady } from './textures.js';
 
 /* ------------------------------------------------------------------ *
  *  EMBER ISLE ??? main
@@ -320,6 +321,8 @@ function updateCamera() {
 function update(dt) {
   t += dt;
   world.water.position.y = Math.sin(t * 0.7) * 0.05;
+  world.waterMat.map.offset.x = t * 0.011;
+  world.waterMat.map.offset.y = t * 0.007;
 
   if (S.mode === 'walk') updateWalk(dt); else updateRide(dt);
 
@@ -406,11 +409,14 @@ window.addEventListener('resize', () => {
 
 const clock = new THREE.Clock();
 let frames = 0;
+let texturesLoaded = false;
+texturesReady.then(() => { texturesLoaded = true; });
 
 function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, clock.getDelta());
   update(dt);
+  if (!texturesLoaded) return;
   renderer.render(scene, camera);
   frames++;
   if (shotMode && frames >= 2) window.__shotReady = true;

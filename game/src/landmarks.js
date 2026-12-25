@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { islandHeight } from './terrain.js';
+import { TEX } from './textures.js';
 
 /* ------------------------------------------------------------------ *
  *  EMBER ISLE ??? the five landmarks
@@ -17,6 +18,14 @@ const RED = std(0xc8472f, { roughness: 0.8 });
 const WOOD = std(0x9a6b3f, { roughness: 0.95 });
 const WOOD_DARK = std(0x6f4a2c, { roughness: 0.95 });
 const BRONZE = std(0xc7963f, { metalness: 0.7, roughness: 0.34 });
+
+// textured variants for the stone-built parts and the dock planks
+TEX.wood.repeat.set(2, 1);
+const STONE_TEX = std(0xffffff, { map: TEX.stone });
+const STONE_DARK_TEX = std(0xd8d4c8, { map: TEX.stone });
+const STONE_SEA_TEX = std(0xe6ece0, { map: TEX.stone });
+const STONE_SEA_DARK_TEX = std(0xc8d2c8, { map: TEX.stone });
+const WOOD_TEX = std(0xffffff, { map: TEX.wood, roughness: 0.95 });
 
 function add(parent, geo, material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   const m = new THREE.Mesh(geo, material);
@@ -46,8 +55,8 @@ function buildLighthouse(scene, x, z) {
   g.rotation.y = 0.3;
   scene.add(g);
 
-  add(g, new THREE.CylinderGeometry(3.7, 4.3, 1.5, 8), STONE_DARK, 0, 0.75, 0);
-  add(g, new THREE.CylinderGeometry(4.3, 4.9, 0.5, 8), STONE, 0, 0.1, 0);
+  add(g, new THREE.CylinderGeometry(3.7, 4.3, 1.5, 8), STONE_DARK_TEX, 0, 0.75, 0);
+  add(g, new THREE.CylinderGeometry(4.3, 4.9, 0.5, 8), STONE_TEX, 0, 0.1, 0);
 
   const N = 5, SEG_H = 2.7, R_BOT = 2.55, R_TOP = 1.78;
   for (let i = 0; i < N; i++) {
@@ -117,20 +126,20 @@ function buildBell(scene, x, z) {
   g.rotation.y = 0.35;
   scene.add(g);
 
-  add(g, new THREE.CylinderGeometry(5.3, 5.8, 0.6, 12), STONE_DARK, 0, 0.12, 0);
-  add(g, new THREE.CylinderGeometry(4.2, 4.4, 0.3, 12), STONE, 0, 0.5, 0);
+  add(g, new THREE.CylinderGeometry(5.3, 5.8, 0.6, 12), STONE_DARK_TEX, 0, 0.12, 0);
+  add(g, new THREE.CylinderGeometry(4.2, 4.4, 0.3, 12), STONE_TEX, 0, 0.5, 0);
 
   for (const sx of [-1, 1]) {
     const tilt = sx > 0 ? -0.05 : 0.02;
-    add(g, new THREE.BoxGeometry(2.0, 0.55, 2.1), STONE, sx * 2.75, 0.95, 0);
-    add(g, new THREE.BoxGeometry(1.5, 5.5, 1.6), STONE, sx * 2.75, 3.85, 0, 0, 0, tilt);
-    add(g, new THREE.BoxGeometry(1.95, 0.5, 2.05), STONE_DARK, sx * 2.75, 6.72, 0, 0, 0, tilt);
+    add(g, new THREE.BoxGeometry(2.0, 0.55, 2.1), STONE_TEX, sx * 2.75, 0.95, 0);
+    add(g, new THREE.BoxGeometry(1.5, 5.5, 1.6), STONE_TEX, sx * 2.75, 3.85, 0, 0, 0, tilt);
+    add(g, new THREE.BoxGeometry(1.95, 0.5, 2.05), STONE_DARK_TEX, sx * 2.75, 6.72, 0, 0, 0, tilt);
   }
 
-  add(g, new THREE.BoxGeometry(7.8, 1.15, 1.85), STONE, 0, 7.5, 0, 0, 0, 0.012);
-  add(g, new THREE.BoxGeometry(1.4, 1.5, 2.05), STONE_DARK, 0, 7.82, 0, 0, 0, 0.02);
-  add(g, new THREE.BoxGeometry(2.6, 0.85, 1.8), STONE, -2.6, 8.38, 0, 0, 0, 0.14);
-  add(g, new THREE.BoxGeometry(1.3, 0.8, 1.8), STONE_DARK, 2.9, 8.32, 0, 0, 0, -0.2);
+  add(g, new THREE.BoxGeometry(7.8, 1.15, 1.85), STONE_TEX, 0, 7.5, 0, 0, 0, 0.012);
+  add(g, new THREE.BoxGeometry(1.4, 1.5, 2.05), STONE_DARK_TEX, 0, 7.82, 0, 0, 0, 0.02);
+  add(g, new THREE.BoxGeometry(2.6, 0.85, 1.8), STONE_TEX, -2.6, 8.38, 0, 0, 0, 0.14);
+  add(g, new THREE.BoxGeometry(1.3, 0.8, 1.8), STONE_DARK_TEX, 2.9, 8.32, 0, 0, 0, -0.2);
 
   // a couple of mossy stones
   add(g, new THREE.BoxGeometry(1.1, 0.4, 0.9), std(0x6f8f4a), -4.2, 0.65, 1.6, 0, 0.4, 0);
@@ -170,7 +179,7 @@ function buildTelegraphTower(scene, x, z) {
   const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
 
   for (const [sx, sz] of corners) {
-    add(g, new THREE.BoxGeometry(1.0, 0.5, 1.0), STONE_DARK, sx * hw[0], 0.2, sz * hw[0]);
+    add(g, new THREE.BoxGeometry(1.0, 0.5, 1.0), STONE_DARK_TEX, sx * hw[0], 0.2, sz * hw[0]);
     strut(g, [sx * hw[0], 0.3, sz * hw[0]], [sx * hw[4], 12.3, sz * hw[4]], 0.26, RUST);
   }
   for (let k = 0; k < ys.length; k++) {
@@ -216,25 +225,25 @@ function buildSunkenGate(scene) {
   scene.add(g);
 
   const cols = [
-    { x: 84.5, z: 3.0, top: 9.7, r: 0.92, mat: STONE_SEA },
-    { x: 84.5, z: 10.0, top: 9.7, r: 0.92, mat: STONE },
-    { x: 88.3, z: 0.2, top: 6.4, r: 0.8, mat: STONE_SEA_D },
-    { x: 88.3, z: 12.9, top: 4.8, r: 0.8, mat: STONE_SEA },
-    { x: 81.4, z: 1.3, top: 5.5, r: 0.74, mat: STONE_SEA_D },
-    { x: 81.4, z: 11.9, top: 3.3, r: 0.74, mat: STONE_SEA },
+    { x: 84.5, z: 3.0, top: 9.7, r: 0.92, mat: STONE_SEA_TEX },
+    { x: 84.5, z: 10.0, top: 9.7, r: 0.92, mat: STONE_TEX },
+    { x: 88.3, z: 0.2, top: 6.4, r: 0.8, mat: STONE_SEA_DARK_TEX },
+    { x: 88.3, z: 12.9, top: 4.8, r: 0.8, mat: STONE_SEA_TEX },
+    { x: 81.4, z: 1.3, top: 5.5, r: 0.74, mat: STONE_SEA_DARK_TEX },
+    { x: 81.4, z: 11.9, top: 3.3, r: 0.74, mat: STONE_SEA_TEX },
   ];
   const bottom = -2.4;
   for (const c of cols) {
     const h = c.top - bottom;
     add(g, new THREE.CylinderGeometry(c.r, c.r * 1.12, h, 9), c.mat, c.x, bottom + h / 2, c.z);
-    add(g, new THREE.BoxGeometry(c.r * 2.7, 0.42, c.r * 2.7), STONE_DARK, c.x, c.top - 0.2, c.z);
-    add(g, new THREE.BoxGeometry(c.r * 2.9, 0.5, c.r * 2.9), STONE_DARK, c.x, 0.5, c.z);
+    add(g, new THREE.BoxGeometry(c.r * 2.7, 0.42, c.r * 2.7), STONE_DARK_TEX, c.x, c.top - 0.2, c.z);
+    add(g, new THREE.BoxGeometry(c.r * 2.9, 0.5, c.r * 2.9), STONE_DARK_TEX, c.x, 0.5, c.z);
   }
   // lintel across the tall pair + a cracked slab on the next column
-  add(g, new THREE.BoxGeometry(1.8, 0.85, 10.2), STONE, 84.5, 10.28, 6.5, 0.025, 0, 0.02);
-  add(g, new THREE.BoxGeometry(1.65, 0.75, 2.4), STONE_SEA_D, 88.3, 6.78, 1.0, 0, 0.18, 0.05);
+  add(g, new THREE.BoxGeometry(1.8, 0.85, 10.2), STONE_TEX, 84.5, 10.28, 6.5, 0.025, 0, 0.02);
+  add(g, new THREE.BoxGeometry(1.65, 0.75, 2.4), STONE_SEA_DARK_TEX, 88.3, 6.78, 1.0, 0, 0.18, 0.05);
   // fallen drum half-sunk at the waterline
-  const drum = add(g, new THREE.CylinderGeometry(0.8, 0.8, 3.4, 9), STONE_SEA, 88.6, 0.28, 10.4, 0, 0.55, Math.PI / 2);
+  const drum = add(g, new THREE.CylinderGeometry(0.8, 0.8, 3.4, 9), STONE_SEA_TEX, 88.6, 0.28, 10.4, 0, 0.55, Math.PI / 2);
 
   // faint rune ring in the shallows between the columns (it was a gate)
   const ringMat = new THREE.MeshBasicMaterial({ color: 0x8ff0e2, transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
@@ -262,7 +271,7 @@ function buildDock(scene, x, z) {
   const zc = (z0 + z1) / 2;
 
   // deck planks
-  add(g, new THREE.BoxGeometry(5.3, 0.32, len), WOOD, x, DECK - 0.16, zc);
+  add(g, new THREE.BoxGeometry(5.3, 0.32, len), WOOD_TEX, x, DECK - 0.16, zc);
   add(g, new THREE.BoxGeometry(5.4, 0.1, 0.5), WOOD_DARK, x, DECK + 0.02, z0 + 0.2);
   // plank seams (thin darker strips across the deck)
   for (let i = 0; i < 16; i++) {
@@ -270,7 +279,7 @@ function buildDock(scene, x, z) {
   }
 
   // end platform
-  add(g, new THREE.BoxGeometry(7.6, 0.36, 5.6), WOOD, x, DECK - 0.16, z1 + 2.6);
+  add(g, new THREE.BoxGeometry(7.6, 0.36, 5.6), WOOD_TEX, x, DECK - 0.16, z1 + 2.6);
   add(g, new THREE.BoxGeometry(7.7, 0.12, 0.5), WOOD_DARK, x, DECK + 0.02, z1 + 5.3);
 
   // piles
@@ -300,7 +309,7 @@ function buildDock(scene, x, z) {
   const landZ = 65.6;
   const landH = islandHeight(x, landZ);
   const dz = z0 - landZ, dy = DECK - landH;
-  add(g, new THREE.BoxGeometry(3.4, 0.24, Math.hypot(dz, dy) + 0.3), WOOD,
+  add(g, new THREE.BoxGeometry(3.4, 0.24, Math.hypot(dz, dy) + 0.3), WOOD_TEX,
     x, (landH + DECK) / 2 + 0.06, (landZ + z0) / 2, Math.atan2(-dy, dz), 0, 0);
 
   // crates & barrels beside the ramp

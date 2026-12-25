@@ -64,8 +64,26 @@ html, body {
   opacity: 0.92;
 }
 
+#task-panel .title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 3px;
+}
+
+.crest {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 200, 130, 0.45);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), 0 0 14px rgba(255, 140, 40, 0.22);
+  background: rgba(14, 30, 42, 0.6);
+}
+
 #task-panel h1 {
-  margin: 5px 0 2px;
+  margin: 0;
   font-family: Georgia, "Palatino Linotype", "Times New Roman", serif;
   font-weight: 700;
   font-size: 27px;
@@ -370,6 +388,17 @@ kbd {
 }
 
 #bigmap.hidden { display: none; }
+
+#bigmap .crest-map {
+  position: absolute;
+  top: max(22px, calc(50vh - 45vh + 14px));
+  left: max(22px, calc(50vw - 47vw + 14px));
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  z-index: 2;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 200, 130, 0.4);
+}
 
 #bigmap-canvas {
   width: min(94vw, 1180px);
