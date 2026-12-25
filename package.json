@@ -1,0 +1,12 @@
+{
+  "name": "ember-isle",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ember Isle — a low-poly 3D open-world island game in three.js",
+  "scripts": {
+    "start": "node serve.ts",
+    "shots": "python tools/shoot.py .",
+    "pack": "node main.ts"
+  }
+}

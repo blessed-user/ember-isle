@@ -1,0 +1,82 @@
+# Ember Isle
+
+[![make.fun](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/blessed-user/ember-isle/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/blessed-user/ember-isle/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+
+A low-poly 3D open-world island in three.js. Explore Ember Isle on foot or in the Rover, find the five Ember Beacons and light them all to awaken the island.
+
+![Ember Isle overlook](screenshots/1-overlook.jpg)
+
+## Play
+
+No build step and no network: plain static files with three.js vendored locally.
+
+```powershell
+node serve.ts            # then open http://localhost:8080
+# or any static server pointed at game/, e.g.  python -m http.server -d game 8080
+```
+
+## What's on the island
+
+- **Procedural terrain** — heightmap island with grass highlands, sandy beaches, rock ridges, ocean, warm low sun, sky dome, fog, scattered low-poly pines and rocks.
+- **Third-person explorer** — a low-poly character with hat and backpack: `WASD` move, `Shift` run, drag the mouse to orbit the camera, wheel to zoom, walk/run animation.
+- **The Rover** — parked at Ember Dock. Walk up and press `E` to ride or dismount. `WASD` to drive, wheels spin and steer, HUD shows speed in km/h.
+- **Five named landmarks** — Warden's Lighthouse (striped tower with rotating beam), Hollow Bell (stone arch with a swaying bronze bell), Old Telegraph Tower (lattice mast with a blinking lamp), Sunken Gate (stone columns standing in the shallows), Ember Dock (wooden pier with lanterns, crates and a rowboat).
+- **Ember Beacons** — five beacon sites. Press `E` near one to light it: flame, embers and an orange light. The HUD tracks `n / 5`, names the next target and its distance. Light all five and the island awakens.
+- **Guiding trail** — glowing dashed trail on the ground from you to the next beacon, plus a tall light beam at the target. Dirt roads link the landmarks.
+
+## HUD & controls
+
+| Input | Action |
+| --- | --- |
+| `W A S D` / arrows | Walk (or drive the Rover) |
+| `Shift` | Run |
+| Mouse drag / wheel | Orbit / zoom camera |
+| `E` | Light Ember Beacon · Ride the Rover · Dismount |
+| `M` | Toggle the full island map (`Esc` closes it) |
+
+- Top-left: task panel (EMBER ISLE, beacon checklist with ticks, next target + distance).
+- Top-centre: compass strip with cardinal marks and an orange target diamond.
+- Bottom-right: 2D minimap (coast, roads, beacon dots lit gold / unlit grey, player arrow, rover pip).
+- Bottom-left: context prompt, Rover speed when riding, and the `M` map hint.
+- `M` overlay: stylised chart of the island — coast and depth rings, roads, landmark icons with names, route to the next beacon, player arrow, legend and beacon checklist.
+
+## Deterministic screenshots
+
+`game/index.html?shot=NAME` poses the world and sets `window.__shotReady = true` after two rendered frames:
+
+| name | shows |
+| --- | --- |
+| `overlook` | explorer on the hill road; Rover and pier in view, lighthouse on its headland, 1/5 lit |
+| `rover` | driving the Rover down a dirt road toward the glowing Sunken Gate beacon, 2/5, speed on the HUD |
+| `map` | full island map overlay open, 2/5 |
+| `beacon` | standing beside the newly lit Sunken Gate beacon with the Sunken Gate columns behind, 3/5 |
+
+```powershell
+python tools/shoot.py .     # writes screenshots/1-overlook.jpg … 4-beacon.jpg
+```
+
+## Project layout
+
+```
+game/
+  index.html        import map + HUD markup
+  styles.css        HUD / map overlay styling
+  vendor/three.module.min.js
+  src/terrain.js    islandHeight, buildTerrain, world data (landmarks, beacons, roads)
+  src/landmarks.js  buildLandmarks — the five landmarks
+  src/player.js     createPlayer — low-poly explorer
+  src/vehicle.js    createRover — the Rover
+  src/quest.js      createQuest, createTrail — beacons, beams, guiding trail
+  src/hud.js        createHud — task panel, compass, minimap, prompt, full map
+  src/main.js       renderer, input, camera, simulation, shots
+screenshots/        captured shots
+tools/shoot.py      headless Chromium screenshot runner
+main.ts             packaging: copies game/ + screenshots/ into out/ and writes dossier.json
+shots.json          screenshot list
+```
+
+## License
+
+MIT © 2026 blessed-user
