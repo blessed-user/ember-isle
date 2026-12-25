@@ -123,7 +123,7 @@ function buildLighthouse(scene, x, z) {
     const c = box2.getCenter(new THREE.Vector3());
     model.position.x -= c.x;
     model.position.z -= c.z;
-    model.position.y -= box2.min.y;
+    model.position.y -= box2.min.y + 0.35;
     model.traverse((o) => {
       if (o.isMesh && o.material) {
         const mats = Array.isArray(o.material) ? o.material : [o.material];
@@ -139,6 +139,8 @@ function buildLighthouse(scene, x, z) {
     for (const ch of g.children) {
       if (ch !== pivot && ch !== light) ch.visible = false;
     }
+    add(g, new THREE.CylinderGeometry(6.2, 7.0, 2.4, 10), STONE_TEX, 0, -0.95, 0);
+    add(g, new THREE.CylinderGeometry(7.8, 8.4, 1.2, 10), STONE_DARK_TEX, 0, -1.35, 0);
     g.add(model);
     pivot.position.y = 19.4;
     light.position.y = 19.4;
@@ -403,12 +405,14 @@ function buildCamp(scene, x, z) {
   scene.add(g);
 
   // tents
-  add(g, new THREE.ConeGeometry(1.9, 2.3, 4), std(0xe9dcc0), -1.6, 1.15, 0.4, 0, Math.PI / 4, 0);
-  const tent2 = add(g, new THREE.ConeGeometry(1.9, 2.3, 4), std(0xb8603a), 1.4, 1.05, -0.6, 0, 0.78, 0);
+  add(g, new THREE.ConeGeometry(1.9, 2.3, 4), std(0xe9dcc0), -1.6, 0.98, 0.4, 0, Math.PI / 4, 0);
+  const tent2 = add(g, new THREE.ConeGeometry(1.9, 2.3, 4), std(0xb8603a), 1.4, 0.9, -0.6, 0, 0.78, 0);
   tent2.scale.setScalar(0.85);
+  add(g, new THREE.CylinderGeometry(1.75, 1.95, 0.3, 8), STONE_TEX, -1.6, 0.0, 0.4);
+  add(g, new THREE.CylinderGeometry(1.5, 1.7, 0.3, 8), STONE_TEX, 1.4, 0.0, -0.6);
   // tent poles
   for (const [px, pz] of [[-1.6, 0.4], [1.4, -0.6]]) {
-    add(g, new THREE.CylinderGeometry(0.05, 0.05, 2.5, 5), WOOD_DARK, px, 1.25, pz);
+    add(g, new THREE.CylinderGeometry(0.05, 0.05, 2.5, 5), WOOD_DARK, px, 1.08, pz);
   }
 
   // campfire ring
@@ -461,9 +465,10 @@ function buildShrine(scene, x, z) {
   g.position.set(x, y0, z);
   scene.add(g);
 
-  add(g, new THREE.CylinderGeometry(0.5, 0.68, 3.4, 6), RUNE_TEX, -1.5, 1.7, 0);
-  add(g, new THREE.CylinderGeometry(0.5, 0.68, 3.4, 6), RUNE_TEX, 1.5, 1.7, 0);
-  add(g, new THREE.BoxGeometry(4.4, 0.6, 0.9), RUNE_TEX, 0, 3.75, 0);
+  add(g, new THREE.BoxGeometry(4.8, 0.6, 1.8), STONE_TEX, 0, -0.05, 0);
+  add(g, new THREE.CylinderGeometry(0.5, 0.68, 3.4, 6), RUNE_TEX, -1.5, 1.55, 0);
+  add(g, new THREE.CylinderGeometry(0.5, 0.68, 3.4, 6), RUNE_TEX, 1.5, 1.55, 0);
+  add(g, new THREE.BoxGeometry(4.4, 0.6, 0.9), RUNE_TEX, 0, 3.6, 0);
 
   const spinner = new THREE.Group();
   g.add(spinner);
@@ -523,10 +528,10 @@ function buildSignposts(scene) {
   const LAMP = std(0xbff2ff, { emissive: 0x49c8ff, emissiveIntensity: 1.7, roughness: 0.3 });
   for (const [x, z] of [[2, 48], [30, 36], [-10, 40]]) {
     const y = islandHeight(x, z);
-    add(g, new THREE.BoxGeometry(0.16, 2.3, 0.16), WOOD_DARK, x, y + 1.15, z);
-    add(g, new THREE.BoxGeometry(1.15, 0.26, 0.08), BOARD, x, y + 1.75, z, 0, 0.45, 0);
-    add(g, new THREE.BoxGeometry(1.15, 0.26, 0.08), BOARD, x, y + 1.45, z, 0, -0.55, 0);
-    add(g, new THREE.BoxGeometry(0.16, 0.16, 0.16), LAMP, x, y + 2.42, z);
+    add(g, new THREE.BoxGeometry(0.16, 2.3, 0.16), WOOD_DARK, x, y + 0.95, z);
+    add(g, new THREE.BoxGeometry(1.15, 0.26, 0.08), BOARD, x, y + 1.55, z, 0, 0.45, 0);
+    add(g, new THREE.BoxGeometry(1.15, 0.26, 0.08), BOARD, x, y + 1.25, z, 0, -0.55, 0);
+    add(g, new THREE.BoxGeometry(0.16, 0.16, 0.16), LAMP, x, y + 2.22, z);
   }
   return { group: g, update() { g.rotation.y = 0; } };
 }
