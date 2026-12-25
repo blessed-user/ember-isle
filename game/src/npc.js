@@ -11,7 +11,7 @@ export const VILLAGERS = [
     'I drew the whole island! Well — most of it. Press M and you can see my map.',
     'The rover is yours to drive. Follow the cobbled road up to the overlook.',
     'There are fifteen aether shards out there, if my ink is right.'] },
-  { id: 'mara', name: 'Mara the Keeper', role: 'Lighthouse keeper', x: 30.6, z: 64.0, yaw: 2.5, coat: 0x2f6f7a, accent: 0xffc45a, lines: [
+  { id: 'mara', name: 'Mara the Keeper', role: 'Lighthouse keeper', x: 28.9, z: 65.6, yaw: -3.05, coat: 0x2f6f7a, accent: 0xffc45a, lines: [
     'The aether lens still turns, but the crystal burns low.',
     'Stone from the old kingdom, gears from the new age — that is a proper lighthouse.',
     'I can hear the crystal humming from here. The road south is yours.'] },

@@ -8,6 +8,7 @@ import { createHud } from './hud.js';
 import { texturesReady } from './textures.js';
 import { createVillagers } from './npc.js';
 import { createShards } from './shards.js';
+import { createWildlife } from './wildlife.js';
 import { createJournal, SIDE_QUESTS } from './journal.js';
 
 /* ------------------------------------------------------------------ *
@@ -84,6 +85,7 @@ const landmarks = buildLandmarks(scene);
 const player = createPlayer(scene);
 const villagers = createVillagers(scene);
 const shards = createShards(scene);
+const wildlife = createWildlife(scene);
 const journal = createJournal();
 const rover = createRover(scene);
 const quest = createQuest(scene);
@@ -345,6 +347,7 @@ function update(dt) {
 
   landmarks.update(t);
   villagers.update(t);
+  wildlife.update(t);
   quest.update(dt, t);
   const got = shards.update(t, S.player.x, S.player.z);
   for (const i of got) { journal.addShard(); hud.toast('Aether shard ' + journal.shardCount() + ' / ' + shards.total); }
@@ -418,9 +421,9 @@ function applyShot(name) {
     camYaw = -1.45; camPitch = 0.17; camDist = 10.5;
   } else if (name === 'talk') {
     quest.setLit(0, true); quest.setLit(1, true); quest.setLit(2, true);
-    S.player.x = -16.4; S.player.z = 62.6; S.player.yaw = 1.0; S.player.speed = 0;
-    camYaw = -2.14; camPitch = 0.12; camDist = 9.0;
-    openDialogue(villagers.list[0]);
+    S.player.x = 28.6; S.player.z = 62.4; S.player.yaw = 0.09; S.player.speed = 0;
+    camYaw = -2.29; camPitch = 0.12; camDist = 9.0;
+    openDialogue(villagers.list[2]);
   }
   quest.refreshBeams();
 }

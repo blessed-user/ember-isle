@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.min.js';
-import { islandHeight } from './terrain.js';
+import { islandHeight, landRadius } from './terrain.js';
 import { TEX } from './textures.js';
 
 export const modelReady = { done: false };
@@ -394,6 +394,143 @@ function buildDock(scene, x, z) {
   };
 }
 
+/* --------------------------- traveler camp ------------------------ */
+
+function buildCamp(scene, x, z) {
+  const y0 = islandHeight(x, z);
+  const g = new THREE.Group();
+  g.position.set(x, y0, z);
+  scene.add(g);
+
+  // tents
+  add(g, new THREE.ConeGeometry(1.9, 2.3, 4), std(0xe9dcc0), -1.6, 1.15, 0.4, 0, Math.PI / 4, 0);
+  const tent2 = add(g, new THREE.ConeGeometry(1.9, 2.3, 4), std(0xb8603a), 1.4, 1.05, -0.6, 0, 0.78, 0);
+  tent2.scale.setScalar(0.85);
+  // tent poles
+  for (const [px, pz] of [[-1.6, 0.4], [1.4, -0.6]]) {
+    add(g, new THREE.CylinderGeometry(0.05, 0.05, 2.5, 5), WOOD_DARK, px, 1.25, pz);
+  }
+
+  // campfire ring
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    add(g, new THREE.DodecahedronGeometry(0.26, 0), std(0x8a8578), Math.cos(a) * 0.72, 0.16, Math.sin(a) * 0.72);
+  }
+  // crossed logs
+  add(g, new THREE.BoxGeometry(0.16, 0.16, 1.1), WOOD_DARK, 0, 0.2, 0, 0, 0.4, 0.25);
+  add(g, new THREE.BoxGeometry(0.16, 0.16, 1.1), WOOD_DARK, 0, 0.22, 0, 0, -0.5, -0.22);
+  add(g, new THREE.BoxGeometry(0.16, 0.16, 1.1), WOOD_DARK, 0, 0.24, 0, 0, 1.2, 0.3);
+
+  // flames
+  const flames = [];
+  const flameOuter = std(0xff7a1f, { emissive: 0xff5608, emissiveIntensity: 2.0 });
+  const flameInner = std(0xffd76a, { emissive: 0xffc23a, emissiveIntensity: 2.0 });
+  const flameDefs = [
+    [0, 0.56, 0, 0.36, 1.0, 6, flameOuter],
+    [0.12, 0.46, 0.1, 0.22, 0.62, 6, flameInner],
+    [-0.12, 0.42, -0.08, 0.2, 0.55, 6, flameInner],
+  ];
+  for (const [fx, fy, fz, r, h, seg, mat] of flameDefs) {
+    flames.push(add(g, new THREE.ConeGeometry(r, h, seg), mat, fx, fy, fz));
+  }
+
+  // log seats
+  add(g, new THREE.CylinderGeometry(0.28, 0.28, 1.3, 7), WOOD, 0, 0.28, 1.9, 0, 0, Math.PI / 2);
+  add(g, new THREE.CylinderGeometry(0.28, 0.28, 1.3, 7), WOOD, -1.9, 0.28, -0.4, 0, 0, Math.PI / 2);
+
+  // banner pole + flag
+  add(g, new THREE.CylinderGeometry(0.05, 0.06, 3.0, 5), WOOD_DARK, 2.6, 1.5, 1.2);
+  const flag = add(g, new THREE.BoxGeometry(0.06, 1.6, 0.9), std(0x8fe6ff, { side: THREE.DoubleSide }), 2.6, 2.25, 1.2);
+
+  return {
+    group: g,
+    update(t) {
+      for (let i = 0; i < flames.length; i++) {
+        flames[i].scale.y = 1 + 0.14 * Math.sin(t * 9 + i);
+      }
+      flag.rotation.y = Math.sin(t * 2.2) * 0.18;
+    },
+  };
+}
+
+/* --------------------------- rune shrine -------------------------- */
+
+function buildShrine(scene, x, z) {
+  const y0 = islandHeight(x, z);
+  const g = new THREE.Group();
+  g.position.set(x, y0, z);
+  scene.add(g);
+
+  add(g, new THREE.CylinderGeometry(0.5, 0.68, 3.4, 6), RUNE_TEX, -1.5, 1.7, 0);
+  add(g, new THREE.CylinderGeometry(0.5, 0.68, 3.4, 6), RUNE_TEX, 1.5, 1.7, 0);
+  add(g, new THREE.BoxGeometry(4.4, 0.6, 0.9), RUNE_TEX, 0, 3.75, 0);
+
+  const spinner = new THREE.Group();
+  g.add(spinner);
+  const crystal = add(spinner, new THREE.OctahedronGeometry(0.42, 0),
+    std(0xbff2ff, { emissive: 0x49c8ff, emissiveIntensity: 1.7, roughness: 0.25 }), 0, 2.7, 0);
+  crystal.scale.set(0.8, 1.4, 0.8);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x8fe9ff, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const ring = add(spinner, new THREE.TorusGeometry(0.85, 0.04, 5, 20), ringMat, 0, 2.7, 0, Math.PI / 2, 0, 0);
+
+  return {
+    group: g,
+    update(t) {
+      crystal.rotation.y = t * 1.4;
+      crystal.position.y = 2.7 + Math.sin(t * 2.0) * 0.12;
+      ring.rotation.z = t * 0.7;
+    },
+  };
+}
+
+/* --------------------------- shipwreck ---------------------------- */
+
+function shorePoint(a) {
+  for (let r = landRadius(a) - 8; r < landRadius(a) + 18; r += 0.4) {
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (islandHeight(x, z) < 0.5) return [x, z];
+  }
+  return [Math.cos(a) * landRadius(a), Math.sin(a) * landRadius(a)];
+}
+
+function buildWreck(scene) {
+  const [wx, wz] = shorePoint(0.55);
+  const g = new THREE.Group();
+  g.position.set(wx, 0.15, wz);
+  g.rotation.set(0.12, 0.7, -0.32);
+  scene.add(g);
+
+  const hullMat = std(0x5a3f2a, { roughness: 0.95 });
+  add(g, new THREE.BoxGeometry(0.5, 0.5, 7.5), hullMat, 0, 0, 0);
+  for (let i = 0; i < 6; i++) {
+    const zz = -3 + i * 1.2;
+    add(g, new THREE.BoxGeometry(0.24, 1.5, 0.3), hullMat, 0, 0.75, zz);
+  }
+  add(g, new THREE.CylinderGeometry(0.14, 0.2, 5.4, 6), WOOD_DARK, 0, 2.4, 1.2, 0.35, 0, 0);
+  add(g, new THREE.PlaneGeometry(2.6, 2.2), std(0xe4d7bc, { side: THREE.DoubleSide, roughness: 0.95 }), 1.0, 2.5, 2.1, 0.2, 0.4, 0.1);
+  add(g, new THREE.BoxGeometry(0.7, 0.7, 0.7), std(0x8a6a44), -1.1, -0.1, 2.6, 0, 0.3, 0);
+  add(g, new THREE.BoxGeometry(0.7, 0.7, 0.7), std(0x8a6a44), -1.3, -0.05, 3.4, 0, 0.9, 0);
+
+  return { group: g, update() {} };
+}
+
+/* --------------------------- signposts ---------------------------- */
+
+function buildSignposts(scene) {
+  const g = new THREE.Group();
+  scene.add(g);
+  const BOARD = std(0xc9a56a);
+  const LAMP = std(0xbff2ff, { emissive: 0x49c8ff, emissiveIntensity: 1.7, roughness: 0.3 });
+  for (const [x, z] of [[2, 48], [30, 36], [-10, 40]]) {
+    const y = islandHeight(x, z);
+    add(g, new THREE.BoxGeometry(0.16, 2.3, 0.16), WOOD_DARK, x, y + 1.15, z);
+    add(g, new THREE.BoxGeometry(1.15, 0.26, 0.08), BOARD, x, y + 1.75, z, 0, 0.45, 0);
+    add(g, new THREE.BoxGeometry(1.15, 0.26, 0.08), BOARD, x, y + 1.45, z, 0, -0.55, 0);
+    add(g, new THREE.BoxGeometry(0.16, 0.16, 0.16), LAMP, x, y + 2.42, z);
+  }
+  return { group: g, update() { g.rotation.y = 0; } };
+}
+
 /* ------------------------------ build ----------------------------- */
 
 export function buildLandmarks(scene) {
@@ -407,6 +544,10 @@ export function buildLandmarks(scene) {
     buildSunkenGate(scene),
     buildTelegraphTower(scene, 20, -58),
     buildBell(scene, -54, -22),
+    buildCamp(scene, -31.5, 24.5),
+    buildShrine(scene, 4.5, 45.0),
+    buildWreck(scene),
+    buildSignposts(scene),
   ];
 
   return {

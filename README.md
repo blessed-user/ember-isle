@@ -29,6 +29,11 @@ node serve.ts            # then open http://localhost:8080
 - **Five side quests with toast notifications** — Isle Greetings, Shard Hunter, Cartographer's Round, Roadrunner and First Light; completing one pops a toast and advances the `n / 5` HUD counter.
 - **Landmark discovery banners** — approach any of the five landmarks to trigger a `Discovered: ...` toast.
 - **Aether lighthouse 3D model, cobblestone roads, rune stones and brass trim** — the medieval aether-tech theme runs through terrain, landmarks and HUD.
+- **Wildlife** — ten gulls circling the island on flapping wings and six isle goats grazing the highlands.
+- **Traveler's camp** — canvas tents, a crackling campfire, log seats and a cyan banner at a roadside camp.
+- **Rune waystone shrine** — two rune-carved pillars framing a lintel, with a floating cyan crystal and a glowing ring.
+- **Shipwreck** — a broken hull, leaning mast and torn sail beached on the shore.
+- **Signposts** — wooden direction boards with cyan lamps at three road junctions.
 - **Guiding trail** — glowing dashed trail on the ground from you to the next beacon, plus a tall light beam at the target. Cobblestone roads link the landmarks.
 
 **Theme:** Medieval aether-tech: cobblestone roads, rune-carved standing stones, brass fittings and cyan aether beacons.
